@@ -354,7 +354,7 @@ function capsule(x,z,o={}){const g=new THREE.Group();g.position.set(x,0,z);
  const glass=new THREE.Mesh(G.glass,new THREE.MeshLambertMaterial({color:o.lit?0x9ff1fb:0x5d7684,transparent:true,opacity:o.lit?.35:.16,emissive:o.lit?0x0f4652:0,side:THREE.DoubleSide,depthWrite:false}));
  // крышка — одна модель для всех: стекло с ободом на шарнире сверху и два поршня по бокам.
  // У закрытых крышка опущена, у открытой поднята.
- const hinge=new THREE.Group();hinge.position.set(0,1.92,.12);hinge.rotation.x=o.open?-1.25:0;
+ const hinge=new THREE.Group();hinge.position.set(0,1.92,.12);hinge.rotation.x=o.open?LID_OPEN:0;
  const lid=new THREE.Group();lid.position.set(0,-1.92,-.12);lid.add(glass);const shine=new THREE.Mesh(G.shine,SHINE);shine.userData.decal=true;lid.add(shine);for(const sg of [-1,1])lid.add(new THREE.Mesh(G.rail(sg),CM.rim));hinge.add(lid);pod.add(hinge);
  const pist=[];for(const sg of [-1,1]){const p=V(sg*.43,1.2,.33);p.y-=1.92;p.z-=.12;p.applyEuler(hinge.rotation).add(hinge.position);pist.push([rod(V(sg*.53,.85,.1),p,.022,CM.rim,pod),sg]);rod(V(sg*.53,.85,.1),V(sg*.5,1.05,.18),.04,CM.spine,pod)}
  g.userData.cap={pod,hinge,lid,glass,pist};
@@ -366,7 +366,8 @@ function capsule(x,z,o={}){const g=new THREE.Group();g.position.set(x,0,z);
  for(const sg of [-.13,.13])g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(sg,2.4,-.22),V(sg,2.7,-.42),V(sg*1.3,(2.7+topY)/2,-.52),V(sg*1.3,topY,-.5)]),12,.045,5),M.hose));
  g.position.y=o.y||0;return g}
 // поднять крышку на долю a (0 — закрыта, 1 — открыта): шарнир поворачивается, поршни тянутся следом
-function setLid(g,a){const c=g.userData.cap;c.hinge.rotation.x=-1.25*a;for(const [m,sg] of c.pist){const p=V(sg*.43,1.2,.33);p.y-=1.92;p.z-=.12;p.applyEuler(c.hinge.rotation).add(c.hinge.position);rodTo(m,V(sg*.53,.85,.1),p)}}
+const LID_OPEN=-1.6;   // открытая крышка поднята так, что нижний край стекла ~2,1 м от пола — под ней проходишь, не задевая головой (решено с автором 12.12)
+function setLid(g,a){const c=g.userData.cap;c.hinge.rotation.x=LID_OPEN*a;for(const [m,sg] of c.pist){const p=V(sg*.43,1.2,.33);p.y-=1.92;p.z-=.12;p.applyEuler(c.hinge.rotation).add(c.hinge.position);rodTo(m,V(sg*.53,.85,.1),p)}}
 // капсулы вдоль стен, углы свободны (до угла не меньше метра с обеих сторон)
 const spots=[[-1.8,4.2],[1.8,4.2],   // у задней стены; средняя — открытая капсула (TRAP), напротив прохода к лифту
    // за спиной
