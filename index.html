@@ -1210,6 +1210,7 @@ let f=0,s=0;if(keys.KeyW||keys.ArrowUp)f++;if(keys.KeyS||keys.ArrowDown)f--;if(k
 /* ── наведение: луч из камеры ── */
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 const shown=o=>{for(let p=o.parent;p;p=p.parent)if(!p.visible)return false;return true};   // скрытая группа (тело, выдернутая трубка) не выделяется
+const inCap=r=>(P.lvl==='deck'?TZ.map(z=>[PX,z]):[TRAP]).some(([x,z])=>Math.hypot(P.x-x,P.z-z)<r);   // стоишь внутри какой-нибудь капсулы
 function pickAt(x,y){ndc.set(x/W*2-1,-(y/H)*2+1);ray.setFromCamera(ndc,cam);ray.far=12;for(const h of ray.intersectObjects(scene.children,true)){const o=h.object;if(!o.visible&&!o.userData.hit)continue;if(!shown(o))continue;if(o.userData.decal)continue;if(o.userData.item){const id=o.userData.item,it=ITEMS.find(i=>i.id===id);if((it.lvl&&it.lvl!==P.lvl)||(it.when&&!it.when()))continue;return it.box.distanceToPoint(cam.position)<=(it.reach||REACH)?id:null}const m=o.material;if(m&&m.transparent&&m.opacity<.6)continue;return null}return null}
 const REACH=2.8;   // дальность руки для мелких предметов; у крупных (проход, дверь, лестница) своя, reach
 function pick(){if(!locked)return null;return pickAt(W/2,H/2)}   // во время реплики предмет остаётся выделенным
@@ -1232,13 +1233,13 @@ function step(){frame++;if(CRAWL.userData.em>0&&CRAWL.userData.em<1&&!window.__e
  if(GS.wipeT>=0){GS.wipeT=Math.min(1,GS.wipeT+1/70);fogMat.opacity=.97*(1-GS.wipeT);if(GS.wipeT>=1){fog.visible=false;GS.wipeT=-1}}
  if(GS.leverT>=0){GS.leverT=Math.min(1,GS.leverT+1/20);lever.rotation.z=-1.1*GS.leverT;if(GS.leverT>=1)GS.leverT=-1}
  if(GS.lidT>=0){GS.lidT=Math.min(1,GS.lidT+1/100);const e=.5-.5*Math.cos(Math.PI*GS.lidT);setLid(PP,e);if(GS.lidT>=1){GS.lidT=-2;GS.inPod=false}}
- const inside=(P.lvl==='deck'?TZ.map(z=>[PX,z]):[TRAP]).some(([x,z])=>Math.hypot(P.x-x,P.z-z)<.55);P.eye+=((inside?1.92:1.6)-P.eye)*.08;   // в капсуле стоишь на подставке — глаза выше; так в любой открытой капсуле, как в своей (12.12: в чужих глаза оставались на 1,6 — поперечная планка вставала перед лицом)
+ const inside=inCap(.55);P.eye+=((inside?1.92:1.6)-P.eye)*.08;   // в капсуле стоишь на подставке — глаза выше; так в любой открытой капсуле, как в своей (12.12: в чужих глаза оставались на 1,6 — поперечная планка вставала перед лицом)
  if(!GS.inPod&&P.x<PX-.45)body.visible=false;   // вышел из капсулы — своё тело он уносит с собой
  if(!GS.inPod&&!GS.out&&P.x<PX-.9){GS.out=true;lookTo(PX,DY+1.3,TZ[1]);say([['me',L.exit.out],['me',L.tier.view],['me',L.tier.empty]])}
  climbStep();leanStep();
  // покачивание при ходьбе: при остановке размах плавно затухает (~0,3 с), голова не дёргается
  bobAmp+=((moving?1:0)-bobAmp)*.12;if(peekAt){cam.position.copy(peekAt[0]);cam.lookAt(peekAt[1])}else{const le=LEAN?ease(LEAN.t):0;cam.position.set(P.x,floorY()+P.eye+Math.sin(bob)*.018*bobAmp-LEAN_DOWN*le,lerp(P.z,LEAN_Z,le));cam.rotation.set(pitch,yaw,0)}
- const h=ANIM||CL||LEAN?null:pick();if(h!==hov){hov=h;blink0=frame}}
+ const h=ANIM||CL||LEAN||(!GS.inPod&&inCap(.6))?null:pick();/* стоишь в открытой капсуле — не подсвечивается ничего, ни своя, ни соседние (решено с автором 12.12) */if(h!==hov){hov=h;blink0=frame}}
 const off=document.createElement('canvas');off.width=W;off.height=H;const offx=off.getContext('2d');
 /* сглаживание: кадр рисуется вдвое крупнее и усредняется до 480×270 — пиксель тот же, но тонкие перила и решётки не мерцают */
 const SS=TOUCH?1:2,ssT=new THREE.WebGLRenderTarget(W*SS,H*SS,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});
