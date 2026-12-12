@@ -414,7 +414,7 @@ function poseArms(){armsG.position.set(ARM.x+(pose.ox||0),ARM.y+(pose.oy||0),ARM
   if(/^LowerArm/.test(b.name)){b.rotateZ(R_?pose.elR:pose.elL);b.rotateX(R_?pose.twR:pose.twL);b.rotateY(R_?pose.yR:pose.yL)}
   if(/^Hand/.test(b.name))b.rotateZ(R_?pose.hR:pose.hL);
   if(/^(Index|DoubleFingers)/.test(b.name))b.rotateZ(R_?pose.fcR:pose.fcL)}}
-poseArms();armsG.visible=false;   // в начале рук не видно
+poseArms();armsG.visible=false;armsG.traverse(o=>{if(o.isMesh)o.visible=false});   // старые руки никогда не показываются — видны только руки FPS (VM); кости старых ещё служат расчётам (12.12: автор видел старые руки при выдёргивании шланга)
 // руки героя — руки модели героя (models/pervyi.json, та же модель, что у Первого). Прежний скелет рук остаётся невидимым «ведущим»:
 // анимации, хваты и отталкивание работают по нему, а модель каждый кадр повторяет его — ладонь в том же месте и так же повёрнута,
 // локоть в ту же сторону, пальцы согнуты так же. Голова и тело модели не рисуются — только руки
@@ -480,7 +480,7 @@ const HERO={ok:false,m:null,B:{},sk:null,side:{},ps:-1},HERO_CUT=.45;   // HERO_
   b.getWorldQuaternion(_q2);_q2.premultiply(_q);setWorldQ(b,_q2)};
  const W2=b=>{b.updateWorldMatrix(true,false);return b.getWorldPosition(V(0,0,0))};
  const setWorldQ=(b,q)=>{b.parent.updateWorldMatrix(true,false);b.parent.getWorldQuaternion(_q);b.quaternion.copy(_q.invert().multiply(q));b.updateWorldMatrix(false,true)};
- HERO.sync=function(){if(!HERO.ok)return;const m=HERO.m,B=HERO.B,use=heroUse();for(const o of HERO.old)o.visible=!use;m.visible=armsG.visible&&use;if(!m.visible)return;   // трубка — пока старыми руками (руки героя там ещё не готовы)
+ HERO.sync=function(){if(!HERO.ok)return;const m=HERO.m,B=HERO.B,use=heroUse();for(const o of HERO.old)o.visible=false;const on=armsG.visible&&use;m.visible=false;if(!on)return;   // руки героя (из модели Первого) тоже не показываем — только поза для расчётов   // трубка — пока старыми руками (руки героя там ещё не готовы)
 
   armsG.updateMatrixWorld(true);cam.updateMatrixWorld();
   for(const n in B)B[n].quaternion.copy(B[n].userData.q0);
