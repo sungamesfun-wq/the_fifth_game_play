@@ -241,7 +241,13 @@ FONT.W=['#...#','#...#','#...#','#.#.#','#.#.#','##.##','#...#','.....'];FONT.S=
 const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:false});renderer.setPixelRatio(1);renderer.setSize(W,H,false);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.fog=new THREE.Fog(0x0a0f14,7,17);
 // загрузки, которых ждёт первая реплика: модели, руки, звуки (решено с автором 12.12)
-const LOADS={n:0};function track(p){LOADS.n++;const d=()=>{LOADS.n--};p.then(d,d);return p}
+const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--};p.then(d,d);return p}
+const SIZES={"models/pervyi_v1.glb": 965880, "models/avtomat.glb": 3097300, "models/arms.json": 47030, "models/pervyi.json": 1514763, "models/avtomat.json": 4120095, "models/pervyi_hd.glb": 4919428, "models/polzun.json": 1587563, "models/ruki_fps.json": 1528230, "models/polzun.glb": 1195528, "models/pervyi_hd.json": 6552692, "models/pervyi.glb": 1140844, "models/ruki_fps.glb": 1150360, "audio/ambient.mp3": 2951157, "audio/crawl.ogg": 75356, "audio/ambient.ogg": 2511807, "audio/crawl.mp3": 72357};   // размеры файлов (вписывает сборка) — для полоски загрузки
+// скачать файл, считая пришедшие байты (для полоски); один и тот же файл качается один раз, даже если нужен в двух местах
+const FETCHED={};function getBytes(url){return FETCHED[url]||(FETCHED[url]=track(fetch(url).then(async r=>{if(!r.ok)throw 0;LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
+ if(!r.body||!r.body.getReader)return r.arrayBuffer().then(b=>{LOADS.got[url]=LOADS.want[url]=b.byteLength;return b});const rd=r.body.getReader(),parts=[];let n=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;LOADS.got[url]=n}LOADS.want[url]=Math.max(LOADS.want[url],n);const out=new Uint8Array(n);let o=0;for(const v of parts){out.set(v,o);o+=v.length}return out.buffer})))}
+function loadProgress(){let g=0,w=0;for(const u in LOADS.want){w+=LOADS.want[u];g+=Math.min(LOADS.got[u]||0,LOADS.want[u])}return w?g/w:0}
 const cam=new THREE.PerspectiveCamera(62,W/H,.05,60);cam.position.set(0,1.6,2.6);cam.rotation.order='YXZ';
 scene.add(new THREE.AmbientLight(0x8090a0,1.6));scene.add(new THREE.HemisphereLight(0x9fb4c4,0x2a2218,.65));
 const lam=(c,o={})=>new THREE.MeshLambertMaterial({color:c,flatShading:true,...o});
@@ -1013,7 +1019,7 @@ for(let i=0;i<4;i++)bx(2.28,.12,.06,lam(0x3a4148),0,2.88-i*.13,-5.12,pass);bx(2.
  const l2=new THREE.PointLight(0x7f9a8a,.9,3.5,1.6);l2.position.set(SF.x0-.6,SF.door+.9,SFC);pass.add(l2);
  bx(.18,.08,.1,basic(0xcfe2ea),SF.x1-.12,SF.roof+2.7,SF.z1+.1,pass)}
 // модели лежат как glTF с данными внутри (.json: хостинг не отдаёт .glb); собираем .glb в памяти, чтобы буфер не грузился по data:-ссылке
-function loadPacked(url){return track(fetch(url).then(r=>r.json())).then(j=>{
+function loadPacked(url){return track(getBytes(url).then(b=>JSON.parse(new TextDecoder().decode(b)))).then(j=>{
   const u=j.buffers[0].uri,b64=atob(u.slice(u.indexOf(',')+1)),bin=new Uint8Array(b64.length);for(let i=0;i<b64.length;i++)bin[i]=b64.charCodeAt(i);delete j.buffers[0].uri;
   const js=new TextEncoder().encode(JSON.stringify(j)),jl=(js.length+3)&~3,bl=(bin.length+3)&~3,out=new Uint8Array(12+8+jl+8+bl),dv=new DataView(out.buffer);
   dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,out.length,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);out.fill(32,20,20+jl);out.set(js,20);
@@ -1298,7 +1304,7 @@ let AC=null,amb=null,ambOut=null,ambTimer=null,muted=false,trackOn=false;
 /* фоновый трек «Tense Sci-Fi Ambient»: OGG, а где браузер его не играет (Safari) — MP3. Зациклен без шва.
    Пока трек грузится или если не загрузился — звучит эмбиент, собранный кодом */
 function loadTrack(){const a=document.createElement('audio'),url=a.canPlayType('audio/ogg; codecs="vorbis"')?'audio/ambient.ogg':'audio/ambient.mp3';
- return track(fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))))}
+ return track(getBytes(url).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b.slice(0),ok,no))))}
 function ambientOn(on){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();ambOut=AC.createGain();ambOut.gain.value=0;ambOut.connect(AC.destination);
   const synthG=AC.createGain();synthG.connect(ambOut);amb=buildAmbient(AC,synthG);ambTimer=setInterval(()=>amb.sched(AC.currentTime+20),2000);amb.sched(AC.currentTime+20);
   loadTrack().then(buf=>{const src=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;src.buffer=buf;src.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.28,t+3);src.connect(g);g.connect(ambOut);src.start();
@@ -1313,7 +1319,7 @@ function sfxInit(){if(sfxOut||!AC)return;sfxOut=AC.createGain();sfxOut.gain.valu
  sfxVerb=AC.createConvolver();sfxVerb.buffer=ir;const w=AC.createGain();w.gain.value=.35;sfxVerb.connect(w);w.connect(sfxOut);
  loadSfx('crawl')}
 // звуки из файлов (audio/имя.ogg или .mp3): грузятся один раз, играются через play(имя)
-const SBUF={};function loadSfx(k){const u='audio/'+k+(new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');track(fetch(u).then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b))).then(d=>SBUF[k]=d).catch(e=>console.error('sfx',k,e))}
+const SBUF={};function loadSfx(k){const u='audio/'+k+(new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3');track(getBytes(u).then(b=>AC.decodeAudioData(b.slice(0)))).then(d=>SBUF[k]=d).catch(e=>console.error('sfx',k,e))}
 function sOut(){const g=AC.createGain();g.connect(sfxOut);g.connect(sfxVerb);return g}
 function sOutP(pan){const g=AC.createGain();if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(sfxOut);p.connect(sfxVerb)}else{g.connect(sfxOut);g.connect(sfxVerb)}return g}   // звук слева/справа
 function nz(d){const b=AC.createBuffer(1,AC.sampleRate*d|0,AC.sampleRate),c=b.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;const s=AC.createBufferSource();s.buffer=b;return s}
@@ -1519,6 +1525,7 @@ function draw(){frameRender();ctx.clearRect(0,0,W,H);
  const ML=msg;
  if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT));if(msg&&!introHeld()&&(frame>>4)%2)text('▼',W-20,y+hh-14,UI.white)}
  if(GS.wake!==undefined&&GS.wake<1){GS.wake=Math.min(1,GS.wake+1/240);ctx.fillStyle=`rgba(0,0,0,${1-GS.wake})`;ctx.fillRect(0,0,W,H);if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT))}}   // глаза привыкают к темноте
+ if(introHeld()&&LOADS.n>0){const bw=120,bx0=(W-bw)/2|0,by=(H/2|0)+24,f=Math.round(bw*loadProgress());ctx.fillStyle='#000';ctx.fillRect(bx0-2,by-2,bw+4,7);ctx.fillStyle=UI.b1;ctx.fillRect(bx0-1,by-1,bw+2,5);ctx.fillStyle='#000';ctx.fillRect(bx0,by,bw,3);ctx.fillStyle=UI.cyan;ctx.fillRect(bx0,by,f,3)}   // полоска загрузки посреди экрана, пока первая реплика ждёт
  if(locked){const c=hov?UI.me:'rgba(255,255,255,.75)',x=W/2|0,y=H/2|0;ctx.fillStyle='#000';ctx.fillRect(x-3,y-1,7,3);ctx.fillRect(x-1,y-3,3,7);ctx.fillStyle=c;ctx.fillRect(x-2,y,5,1);ctx.fillRect(x,y-2,1,5)}
  else{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
   if(TOUCH){center(L.ui.tapToPlay,118,UI.white);L.ui.touchControls.split('\n').forEach((s,i)=>center(s,134+i*11,UI.sys))}
