@@ -246,7 +246,7 @@ const SIZES={"models/avtomat.glb": 730744, "models/polzun.glb": 523140, "models/
 // скачать файл, считая пришедшие байты (для полоски); один и тот же файл качается один раз, даже если нужен в двух местах.
 // Очередь (решено с автором 12.12): сначала руки, потом модели, звуки последними. Сначала с быстрого CDN (jsDelivr, вписывает выкладка
 // в открытый репозиторий), если он молчит или обрывается — со своего сайта; неудачная попытка повторяется.
-const CDN=/*CDN*/'';
+const CDN=/*CDN*/'https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@2e0032694562e8252a7cdf4aebaad3c01da6c64f/';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
