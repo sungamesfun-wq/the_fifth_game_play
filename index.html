@@ -345,7 +345,7 @@ function capsule(x,z,o={}){const g=new THREE.Group();g.position.set(x,0,z);
  const glass=new THREE.Mesh(G.glass,new THREE.MeshLambertMaterial({color:o.lit?0x9ff1fb:0x5d7684,transparent:true,opacity:o.lit?.35:.16,emissive:o.lit?0x0f4652:0,side:THREE.DoubleSide,depthWrite:false}));
  // крышка — одна модель для всех: стекло с ободом на шарнире сверху и два поршня по бокам.
  // У закрытых крышка опущена, у открытой поднята.
- const hinge=new THREE.Group();hinge.position.set(0,1.92,.12);hinge.rotation.x=o.open?-1.6:0;   // открытые пустые капсулы: крышка поднята выше (−1,6 вместо −1,25), иначе её нижний обод стоял поперёк лица у того, кто зашёл внутрь (12.12)
+ const hinge=new THREE.Group();hinge.position.set(0,1.92,.12);hinge.rotation.x=o.open?-1.25:0;
  const lid=new THREE.Group();lid.position.set(0,-1.92,-.12);lid.add(glass);const shine=new THREE.Mesh(G.shine,SHINE);shine.userData.decal=true;lid.add(shine);for(const sg of [-1,1])lid.add(new THREE.Mesh(G.rail(sg),CM.rim));hinge.add(lid);pod.add(hinge);
  const pist=[];for(const sg of [-1,1]){const p=V(sg*.43,1.2,.33);p.y-=1.92;p.z-=.12;p.applyEuler(hinge.rotation).add(hinge.position);pist.push([rod(V(sg*.53,.85,.1),p,.022,CM.rim,pod),sg]);rod(V(sg*.53,.85,.1),V(sg*.5,1.05,.18),.04,CM.spine,pod)}
  g.userData.cap={pod,hinge,lid,glass,pist};
@@ -1081,7 +1081,7 @@ const CRAWL=new THREE.Group();
 const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.39),new THREE.MeshBasicMaterial({map:signTex('CARGO LIFT')}));sign.position.set(0,3.85,-4.69);pass.add(sign);
 scene.add(pass);   // лифт — не предмет: подходишь к шахте — герой сам заглядывает вниз (как с лестницей; в работе)
 // открытая капсула: стоит отдельно, правее прохода
-const TRAP=[0,4.2],trap=capsule(...TRAP,{open:true,lit:true});   // открытая капсула у задней стены, прямо напротив прохода к лифту
+const TRAP=[0,4.2],trap=capsule(...TRAP,{lit:true});setLid(trap,1);   // как своя капсула (решено с автором 12.12)   // открытая капсула у задней стены, прямо напротив прохода к лифту
 item(trap,'trap',{lvl:'hall',reach:1.2,d:L.trap.look,click:L.trap.use});   // шестая капсула, внизу у прохода: подсвечивается с 1,2 м (решено с автором 12.12)
 const cyan=new THREE.PointLight(0x5fd4e6,.8,2.5,1.8);cyan.position.set(TRAP[0],1.6,TRAP[1]-.8);scene.add(cyan);
 // дверь поста в левой стене: рама с фасками, две створки с окошками, считыватель сбоку
@@ -1172,7 +1172,7 @@ item(slime,'slime',{lvl:'hall',reach:4,d:L.slime.look,click:L.slime.use});
 /* ══ ЯРУС: пять капсул в ряд, свет горит только в них. Четыре открыты и пусты, пятая — его ══ */
 const drips=[];   // капли: набухают на краю и срываются вниз
 function drip(parent,from,fall,mat,period,size=.012){const d=new THREE.Mesh(new THREE.SphereGeometry(size,6,4),mat);parent.add(d);drips.push({d,from,fall,period,ph:rnd()*period});return d}
-const CAPS=TZ.slice(0,4).map(z=>{const g=capsule(PX,z,{open:true,lit:true,y:DY});scene.add(g);return g});
+const CAPS=TZ.slice(0,4).map(z=>{const g=capsule(PX,z,{lit:true,y:DY});setLid(g,1);scene.add(g);return g});   // открытые капсулы яруса — точно как своя (PP): та же модель, крышка поднята так же (решено с автором 12.12)
 // капсулы 1, 2, 4 пока пустые: пыль и слизь убраны (смотрелись плохо), что положить взамен — решаем
 // характеры четверых — по следу, оставленному за минуту до выхода (сюжет: docs/story.md). Надписи по-английски, почерк у всех один
 function scrawl(g,txt,x,y,size,seed,font,weight='bold'){let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;let cx=x;
@@ -1411,13 +1411,13 @@ function click(){if(ANIM)return;const it=hov&&ITEMS.find(i=>i.id===hov);
 const AREAS=[[-HW+R,-HW+R,HW-R,HW-R]];   // пока в проход к лифту не зайти: путь дальше появится вместе с шахтой
 const BLOCK=[];
 for(const [x,z] of spots){const c=Math.abs(x)>Math.abs(z);BLOCK.push(c?[x-.6,z-.7,x+.6,z+.7]:[x-.7,z-.6,x+.7,z+.6])}   // закрытые капсулы — целиком
-{const [x,z]=TRAP;BLOCK.push([x-.72,z-.6,x-.52,z+.6],[x+.52,z-.6,x+.72,z+.6],[x-.7,z+.25,x+.7,z+.75])}   // открытая капсула у прохода: как своя — только боковые стенки и спинка, войти можно (решено с автором 12.12)
+{const [x,z]=TRAP;BLOCK.push([x-.72,z-.6,x-.52,z+.6],[x+.52,z-.6,x+.72,z+.6],[x-.7,z+.58,x+.7,z+.75])}   // открытая капсула у прохода: как своя — только боковые стенки и спинка, войти можно (решено с автором 12.12)
 for(const z of LEGS)BLOCK.push([DX+.03,z-.07,DX+.17,z+.07]);   // стойки яруса
 BLOCK.push([DX-.15,-1.45,DX,-.65]);                                   // лестница
 BLOCK.push([-1.5,-HW,1.5,-4.62]);
 
 // ярус: настил от края до стены; капсулы 1–4 и клапан — препятствия; у пятой — только боковины и задняя стенка, чтобы из неё выйти
-const DAREAS=[[DX+R,DZ0+R,HW-R,HW-R]],DBLOCK=TZ.slice(0,4).flatMap(z=>[[PX-.6,z-.72,PX+.6,z-.52],[PX-.6,z+.52,PX+.6,z+.72],[PX+.25,z-.7,PX+.75,z+.7]]);   // глубже не пустить: на 0,24 м от центра к спинке — поперечная планка на высоте глаз, у спинки она вставала прямо перед лицом (12.12)   // открытые капсулы яруса — как своя: войти можно, не пускают только боковые стенки и спинка (решено с автором 12.12)
+const DAREAS=[[DX+R,DZ0+R,HW-R,HW-R]],DBLOCK=TZ.slice(0,4).flatMap(z=>[[PX-.6,z-.72,PX+.6,z-.52],[PX-.6,z+.52,PX+.6,z+.72],[PX+.58,z-.7,PX+.75,z+.7]]);   // открытые капсулы яруса — как своя: войти можно, не пускают только боковые стенки и спинка (решено с автором 12.12)
 DBLOCK.push([PX-.6,PZ-.72,PX+.6,PZ-.52],[PX-.6,PZ+.52,PX+.6,PZ+.72],[PX+.58,PZ-.7,PX+.75,PZ+.7],[VX-.15,HW-VO-.25,VX+.15,HW]);
 const floorY=()=>CL&&CL.y!==undefined?CL.y:P.lvl==='deck'?DY:0;
 const free=(x,z)=>{const [A,B]=P.lvl==='deck'?[DAREAS,DBLOCK]:[AREAS,BLOCK];return A.some(a=>x>=a[0]&&x<=a[2]&&z>=a[1]&&z<=a[3])&&!B.some(b=>x>b[0]-R&&x<b[2]+R&&z>b[1]-R&&z<b[3]+R)};
@@ -1498,7 +1498,7 @@ function step(){frame++;if(CRAWL.userData.em>0&&CRAWL.userData.em<1&&!window.__e
  if(GS.wipeT>=0){GS.wipeT=Math.min(1,GS.wipeT+1/70);fogMat.opacity=.97*(1-GS.wipeT);if(GS.wipeT>=1){fog.visible=false;GS.wipeT=-1}}
  if(GS.leverT>=0){GS.leverT=Math.min(1,GS.leverT+1/20);lever.rotation.z=-1.1*GS.leverT;if(GS.leverT>=1)GS.leverT=-1}
  if(GS.lidT>=0){GS.lidT=Math.min(1,GS.lidT+1/100);const e=.5-.5*Math.cos(Math.PI*GS.lidT);setLid(PP,e);if(GS.lidT>=1){GS.lidT=-2;GS.inPod=false}}
- const inside=Math.hypot(P.x-PX,P.z-PZ)<.55;P.eye+=((inside?1.92:1.6)-P.eye)*.08;
+ const inside=(P.lvl==='deck'?TZ.map(z=>[PX,z]):[TRAP]).some(([x,z])=>Math.hypot(P.x-x,P.z-z)<.55);P.eye+=((inside?1.92:1.6)-P.eye)*.08;   // в капсуле стоишь на подставке — глаза выше; так в любой открытой капсуле, как в своей (12.12: в чужих глаза оставались на 1,6 — поперечная планка вставала перед лицом)
  if(!GS.inPod&&P.x<PX-.45)body.visible=false;   // вышел из капсулы — своё тело он уносит с собой
  if(!GS.inPod&&!GS.out&&P.x<PX-.9){GS.out=true;lookTo(PX,DY+1.3,TZ[1]);say([['me',L.exit.out],['me',L.tier.view],['me',L.tier.empty]])}
  climbStep();leanStep();
