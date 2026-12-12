@@ -1512,8 +1512,8 @@ function frameRender(){HERO.sync();VM.sync();renderer.setRenderTarget(ssT);rende
 function draw(){frameRender();ctx.clearRect(0,0,W,H);
  if(hov&&!msg){const key=hov+'|'+JSON.stringify(pose)+'|'+yaw.toFixed(3)+'|'+pitch.toFixed(3)+'|'+cam.position.x.toFixed(3)+'|'+cam.position.y.toFixed(3)+'|'+cam.position.z.toFixed(3);if(key!==ringFor){outline(hov);ringFor=key}offx.putImageData(ring,0,0);ctx.drawImage(off,0,0)}
  const ML=msg;
- if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?'#8fb3bd':BOXTXT));if(msg&&(frame>>4)%2)text('▼',W-20,y+hh-14,UI.white)}
- if(GS.wake!==undefined&&GS.wake<1){GS.wake=Math.min(1,GS.wake+1/240);ctx.fillStyle=`rgba(0,0,0,${1-GS.wake})`;ctx.fillRect(0,0,W,H);if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?'#8fb3bd':BOXTXT))}}   // глаза привыкают к темноте
+ if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT));if(msg&&(frame>>4)%2)text('▼',W-20,y+hh-14,UI.white)}
+ if(GS.wake!==undefined&&GS.wake<1){GS.wake=Math.min(1,GS.wake+1/240);ctx.fillStyle=`rgba(0,0,0,${1-GS.wake})`;ctx.fillRect(0,0,W,H);if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT))}}   // глаза привыкают к темноте
  if(locked){const c=hov?UI.me:'rgba(255,255,255,.75)',x=W/2|0,y=H/2|0;ctx.fillStyle='#000';ctx.fillRect(x-3,y-1,7,3);ctx.fillRect(x-1,y-3,3,7);ctx.fillStyle=c;ctx.fillRect(x-2,y,5,1);ctx.fillRect(x,y-2,1,5)}
  else{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
   if(TOUCH){center(L.ui.tapToPlay,118,UI.white);L.ui.touchControls.split('\n').forEach((s,i)=>center(s,134+i*11,UI.sys))}
@@ -1521,7 +1521,8 @@ function draw(){frameRender();ctx.clearRect(0,0,W,H);
   else{center(L.ui.clickToPlay,118,UI.white);L.ui.controls.split('\n').forEach((s,i)=>center(s,134+i*11,UI.sys))}}
  drawTouch()}
 /* окно текста «Терминал»: тёмное полупрозрачное стекло со строками развёртки, тонкая бирюзовая рамка, яркие уголки */
-const BOXTXT='#bfe9f0';
+const SYSTXT='#c4ccd0';   // рассказ от автора (sys) — светло-серым, чтобы отличался от реплик героя (было #8fb3bd)
+const BOXTXT='#ffffff';   // реплики — ярко-белым (решено с автором 12.12; было бледно-голубое #bfe9f0)
 function textBox(x,y,w,h){const f=(c,a,b,cw,ch)=>{ctx.fillStyle=c;ctx.fillRect(a,b,cw,ch)};
  f('rgba(4,12,16,.84)',x,y,w,h);for(let j=y+1;j<y+h;j+=2)f('rgba(95,212,230,.05)',x,j,w,1);
  ctx.strokeStyle='rgba(95,212,230,.35)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);
