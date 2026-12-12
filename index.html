@@ -246,7 +246,7 @@ const SIZES={"models/avtomat.glb": 730744, "models/polzun.glb": 523140, "models/
 // скачать файл, считая пришедшие байты (для полоски); один и тот же файл качается один раз, даже если нужен в двух местах.
 // Очередь (решено с автором 12.12): сначала руки, потом модели, звуки последними. Сначала с быстрого CDN (jsDelivr, вписывает выкладка
 // в открытый репозиторий), если он молчит или обрывается — со своего сайта; неудачная попытка повторяется.
-const CDN=/*CDN*/'https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@536c6c5fcb3012e46beb44f908fb838d7cbdcb36/';
+const CDN=/*CDN*/'';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -1267,8 +1267,8 @@ function draw(){frameRender();ctx.clearRect(0,0,W,H);
  if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT));if(msg&&!introHeld()&&(frame>>4)%2)text('▼',W-20,y+hh-14,UI.white)}
  if(GS.wake!==undefined&&GS.wake<1){GS.wake=Math.min(1,GS.wake+1/240);ctx.fillStyle=`rgba(0,0,0,${1-GS.wake})`;ctx.fillRect(0,0,W,H);if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT))}}   // глаза привыкают к темноте
  if(introHeld()&&(LOADS.n>0||barShown<1)){const bw=120,bx0=(W-bw)/2|0,by=(H/2|0)+24,f=Math.round(bw*barStep());ctx.fillStyle='#000';ctx.fillRect(bx0-2,by-2,bw+4,7);ctx.fillStyle=UI.b1;ctx.fillRect(bx0-1,by-1,bw+2,5);ctx.fillStyle='#000';ctx.fillRect(bx0,by,bw,3);ctx.fillStyle=UI.cyan;ctx.fillRect(bx0,by,f,3)}
- if(LOAD_FAIL&&L.loadFail)wrap(L.loadFail,50).forEach((t,i)=>text(t,(W-t.length*8)/2|0,(H/2|0)+36+i*10,UI.white))   // загрузка не удалась совсем (текст согласован с автором 12.12)   // полоска загрузки посреди экрана, пока первая реплика ждёт
- if(locked){const c=hov?UI.me:'rgba(255,255,255,.75)',x=W/2|0,y=H/2|0;ctx.fillStyle='#000';ctx.fillRect(x-3,y-1,7,3);ctx.fillRect(x-1,y-3,3,7);ctx.fillStyle=c;ctx.fillRect(x-2,y,5,1);ctx.fillRect(x,y-2,1,5)}
+ if(LOAD_FAIL&&L.loadFail)wrap(L.loadFail,50).forEach((t,i)=>text(t,(W-t.length*8)/2|0,(H/2|0)+36+i*10,UI.white))   // загрузка не удалась совсем (текст согласован с автором 12.12); выше — полоска загрузки посреди экрана, пока первая реплика ждёт
+ if(locked){if(!introHeld()){const c=hov?UI.me:'rgba(255,255,255,.75)',x=W/2|0,y=H/2|0;ctx.fillStyle='#000';ctx.fillRect(x-3,y-1,7,3);ctx.fillRect(x-1,y-3,3,7);ctx.fillStyle=c;ctx.fillRect(x-2,y,5,1);ctx.fillRect(x,y-2,1,5)}}   // прицел появляется только когда всё загрузилось — вместе со значком ▼ (решено с автором 12.12)
  else{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
   if(TOUCH){center(L.ui.tapToPlay,118,UI.white);L.ui.touchControls.split('\n').forEach((s,i)=>center(s,134+i*11,UI.sys))}
   else if(lockFail){center(L.ui.lockFail,120,UI.red);center(L.ui.lockFailHint,134,UI.grey)}
