@@ -241,13 +241,17 @@ FONT.W=['#...#','#...#','#...#','#.#.#','#.#.#','##.##','#...#','.....'];FONT.S=
 const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:false});renderer.setPixelRatio(1);renderer.setSize(W,H,false);
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.fog=new THREE.Fog(0x0a0f14,7,17);
 // загрузки, которых ждёт первая реплика: модели, руки, звуки (решено с автором 12.12)
-const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--};p.then(d,d);return p}
+const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--;LOADS_DONE++};p.then(d,d);return p}
 const SIZES={"models/pervyi_v1.glb": 965880, "models/avtomat.glb": 3097300, "models/arms.json": 47030, "models/pervyi.json": 1514763, "models/avtomat.json": 4120095, "models/pervyi_hd.glb": 4919428, "models/polzun.json": 1587563, "models/ruki_fps.json": 1528230, "models/polzun.glb": 1195528, "models/pervyi_hd.json": 6552692, "models/pervyi.glb": 1140844, "models/ruki_fps.glb": 1150360, "audio/ambient.mp3": 2951157, "audio/crawl.ogg": 75356, "audio/ambient.ogg": 2511807, "audio/crawl.mp3": 72357};   // размеры файлов (вписывает сборка) — для полоски загрузки
 // скачать файл, считая пришедшие байты (для полоски); один и тот же файл качается один раз, даже если нужен в двух местах
 const FETCHED={};function getBytes(url){return FETCHED[url]||(FETCHED[url]=track(fetch(url).then(async r=>{if(!r.ok)throw 0;LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
  if(!r.body||!r.body.getReader)return r.arrayBuffer().then(b=>{LOADS.got[url]=LOADS.want[url]=b.byteLength;return b});const rd=r.body.getReader(),parts=[];let n=0;
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;LOADS.got[url]=n}LOADS.want[url]=Math.max(LOADS.want[url],n);const out=new Uint8Array(n);let o=0;for(const v of parts){out.set(v,o);o+=v.length}return out.buffer})))}
-function loadProgress(){let g=0,w=0;for(const u in LOADS.want){w+=LOADS.want[u];g+=Math.min(LOADS.got[u]||0,LOADS.want[u])}return w?g/w:0}
+// полоска: 3/4 — скачанные байты, 1/4 — разобранные файлы (модели и звук после скачивания ещё разбираются); показ плавный и только вперёд
+let LOADS_DONE=0;function loadProgress(){let g=0,w=0;for(const u in LOADS.want){w+=LOADS.want[u];g+=Math.min(LOADS.got[u]||0,LOADS.want[u])}const all=LOADS_DONE+LOADS.n;return (w?g/w:0)*.75+(all?LOADS_DONE/all:0)*.25}
+let barShown=0;function barStep(){const t=LOADS.n>0?loadProgress():1;barShown=Math.min(1,Math.max(barShown,barShown+Math.min(t-barShown,.012)));return barShown}
+// звук скачиваем сразу при открытии страницы (разбирается он только после щелчка — так требует браузер), чтобы загрузка шла одним куском
+{const ext=new Audio().canPlayType('audio/ogg; codecs="vorbis"')?'.ogg':'.mp3';getBytes('audio/ambient'+ext).catch(()=>{});getBytes('audio/crawl'+ext).catch(()=>{})}
 const cam=new THREE.PerspectiveCamera(62,W/H,.05,60);cam.position.set(0,1.6,2.6);cam.rotation.order='YXZ';
 scene.add(new THREE.AmbientLight(0x8090a0,1.6));scene.add(new THREE.HemisphereLight(0x9fb4c4,0x2a2218,.65));
 const lam=(c,o={})=>new THREE.MeshLambertMaterial({color:c,flatShading:true,...o});
@@ -1356,7 +1360,7 @@ document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockEl
   else try{const x=document.exitFullscreen||document.webkitExitFullscreen;if(!TOUCH&&(document.fullscreenElement||document.webkitFullscreenElement))x.call(document)}catch(e){}}});
 let fsAt=-1e9;for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(document.fullscreenElement||document.webkitFullscreenElement)fsAt=performance.now()});
 // первая реплика держится, пока не загрузится всё (модели, руки, звуки), и не меньше 2 с; ▼ появляется, когда можно дальше. Если загрузка повисла — через 20 с пускаем всё равно
-let introAt=0;const introHeld=()=>introAt&&performance.now()-introAt<20000&&(performance.now()-introAt<2000||LOADS.n>0||VM.ok<2);
+let introAt=0;const introHeld=()=>introAt&&performance.now()-introAt<20000&&(performance.now()-introAt<2000||LOADS.n>0||VM.ok<2||barShown<1);
 function begin(){if(GS.started)return;GS.started=true;GS.wake=0;introAt=performance.now();say([['sys',L.intro.wake],['me',L.intro.whereAmI]])}
 /* ── телефон: два стика, как в мобильных шутерах. Левый — ходьба, правый — поворот головы (пока отклонён, голова поворачивается).
       Круглая кнопка над правым стиком — щелчок (описание, действие, дальше по тексту) ── */
@@ -1526,7 +1530,7 @@ function draw(){frameRender();ctx.clearRect(0,0,W,H);
  const ML=msg;
  if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT));if(msg&&!introHeld()&&(frame>>4)%2)text('▼',W-20,y+hh-14,UI.white)}
  if(GS.wake!==undefined&&GS.wake<1){GS.wake=Math.min(1,GS.wake+1/240);ctx.fillStyle=`rgba(0,0,0,${1-GS.wake})`;ctx.fillRect(0,0,W,H);if(ML){const hh=ML.length*9+14,y=H-hh-4;textBox(4,y,W-8,hh);ML.forEach((l,i)=>text(l,12,y+8+i*9,msgWho==='sys'?SYSTXT:BOXTXT))}}   // глаза привыкают к темноте
- if(introHeld()&&LOADS.n>0){const bw=120,bx0=(W-bw)/2|0,by=(H/2|0)+24,f=Math.round(bw*loadProgress());ctx.fillStyle='#000';ctx.fillRect(bx0-2,by-2,bw+4,7);ctx.fillStyle=UI.b1;ctx.fillRect(bx0-1,by-1,bw+2,5);ctx.fillStyle='#000';ctx.fillRect(bx0,by,bw,3);ctx.fillStyle=UI.cyan;ctx.fillRect(bx0,by,f,3)}   // полоска загрузки посреди экрана, пока первая реплика ждёт
+ if(introHeld()&&(LOADS.n>0||barShown<1)){const bw=120,bx0=(W-bw)/2|0,by=(H/2|0)+24,f=Math.round(bw*barStep());ctx.fillStyle='#000';ctx.fillRect(bx0-2,by-2,bw+4,7);ctx.fillStyle=UI.b1;ctx.fillRect(bx0-1,by-1,bw+2,5);ctx.fillStyle='#000';ctx.fillRect(bx0,by,bw,3);ctx.fillStyle=UI.cyan;ctx.fillRect(bx0,by,f,3)}   // полоска загрузки посреди экрана, пока первая реплика ждёт
  if(locked){const c=hov?UI.me:'rgba(255,255,255,.75)',x=W/2|0,y=H/2|0;ctx.fillStyle='#000';ctx.fillRect(x-3,y-1,7,3);ctx.fillRect(x-1,y-3,3,7);ctx.fillStyle=c;ctx.fillRect(x-2,y,5,1);ctx.fillRect(x,y-2,1,5)}
  else{ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,0,W,H);
   if(TOUCH){center(L.ui.tapToPlay,118,UI.white);L.ui.touchControls.split('\n').forEach((s,i)=>center(s,134+i*11,UI.sys))}
