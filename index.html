@@ -345,7 +345,7 @@ function capsule(x,z,o={}){const g=new THREE.Group();g.position.set(x,0,z);
  const glass=new THREE.Mesh(G.glass,new THREE.MeshLambertMaterial({color:o.lit?0x9ff1fb:0x5d7684,transparent:true,opacity:o.lit?.35:.16,emissive:o.lit?0x0f4652:0,side:THREE.DoubleSide,depthWrite:false}));
  // крышка — одна модель для всех: стекло с ободом на шарнире сверху и два поршня по бокам.
  // У закрытых крышка опущена, у открытой поднята.
- const hinge=new THREE.Group();hinge.position.set(0,1.92,.12);hinge.rotation.x=o.open?-1.25:0;
+ const hinge=new THREE.Group();hinge.position.set(0,1.92,.12);hinge.rotation.x=o.open?-1.6:0;   // открытые пустые капсулы: крышка поднята выше (−1,6 вместо −1,25), иначе её нижний обод стоял поперёк лица у того, кто зашёл внутрь (12.12)
  const lid=new THREE.Group();lid.position.set(0,-1.92,-.12);lid.add(glass);const shine=new THREE.Mesh(G.shine,SHINE);shine.userData.decal=true;lid.add(shine);for(const sg of [-1,1])lid.add(new THREE.Mesh(G.rail(sg),CM.rim));hinge.add(lid);pod.add(hinge);
  const pist=[];for(const sg of [-1,1]){const p=V(sg*.43,1.2,.33);p.y-=1.92;p.z-=.12;p.applyEuler(hinge.rotation).add(hinge.position);pist.push([rod(V(sg*.53,.85,.1),p,.022,CM.rim,pod),sg]);rod(V(sg*.53,.85,.1),V(sg*.5,1.05,.18),.04,CM.spine,pod)}
  g.userData.cap={pod,hinge,lid,glass,pist};
@@ -1559,7 +1559,7 @@ HERO.gripFor=(k,f)=>{if(!ANIM)return null;const sm=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
   const near=v=>{let d=9,q0=null;for(const [a0,b0] of seg){const a=P[a0],ab=P[b0].clone().sub(a),u=Math.min(1,Math.max(0,v.clone().sub(a).dot(ab)/ab.lengthSq())),q=a.clone().addScaledVector(ab,u),x=q.distanceTo(v);if(x<d){d=x;q0=q}}return [d,q0]};
   return {w:0,hit:(v,e)=>near(v)[0]<.022+e,push:v=>{const [d,q]=near(v);return d<.026?{d:.026-d,dir:v.clone().sub(q).normalize()}:null}}}
  return null};
-window.__chk={handleHit,PD,tubeDyn,tubeOut,lever,heroSegs};window.__vm=VM;window.__podIn=podIn;window.__vmLever=vmLever;window.__vmGripW=vmGripW;window.__free=free;window.__P=P;window.__VM=VM;window.__stepN=n=>{for(let i=0;i<n;i++)step();draw()};window.__cam=cam;window.__vmPoseNow=vmPoseNow;   // отладка: проверки пересечений рук
+window.__chk={handleHit,PD,tubeDyn,tubeOut,lever,heroSegs};window.__vm=VM;window.__podIn=podIn;window.__vmLever=vmLever;window.__vmGripW=vmGripW;window.__free=free;window.__P=P;window.__look=(y,p)=>{yaw=y;pitch=p};window.__VM=VM;window.__stepN=n=>{for(let i=0;i<n;i++)step();draw()};window.__cam=cam;window.__vmPoseNow=vmPoseNow;   // отладка: проверки пересечений рук
 window.__3d.playA=n=>playArms({reach:A_REACH_FAIL,pull:A_PULL,tube:A_TUBE}[n]);   // отладка: проиграть анимацию рук
 // ══ РЕДАКТОР РУК (window.EDIT): на руках точки во всех суставах. Схватить любую точку и тянуть — вся рука идёт за ней, суставы гнутся только в свою сторону и в своих пределах.
 // Мышь по пустому месту — вращать вид, правая кнопка — двигать вид, колесо — ближе. Каждое движение записывает ключ на текущем времени
