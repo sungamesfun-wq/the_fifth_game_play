@@ -225,7 +225,8 @@ const L={
   "c2": "Вторая пуста. Стекло крышки пошло звездой трещин. Били изнутри, кулаком. Видно, не нашёл рычаг и запаниковал.",
   "c3": "Третья тоже пуста. На внутренней стороне крышки кто-то нарисовал маркером улыбающуюся рожицу.",
   "c4": "Четвёртая тоже пуста.",
-  "c5": "Моя капсула. На изголовье кто-то написал маркером: «Держись, 5». И подпись: «4». Лёжа я этого не видел."
+  "c5": "Моя капсула. Ещё тёплая.",
+  "c5note": "Сбоку на стенке кто-то написал маркером: «Держись, 5». И подпись: «4»."
  },
  "valve": {
   "look": "Из стены торчит клапан с красным вентилем. Из него капает та же серая каша, что текла ко мне по трубке."
@@ -246,7 +247,7 @@ const SIZES={"models/avtomat.glb": 730744, "models/polzun.glb": 523140, "models/
 // скачать файл, считая пришедшие байты (для полоски); один и тот же файл качается один раз, даже если нужен в двух местах.
 // Очередь (решено с автором 12.12): сначала руки, потом модели, звуки последними. Сначала с быстрого CDN (jsDelivr, вписывает выкладка
 // в открытый репозиторий), если он молчит или обрывается — со своего сайта; неудачная попытка повторяется.
-const CDN=/*CDN*/'https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@984f42f1429ddd27d45971f196d8a76df755b0da/';
+const CDN=/*CDN*/'';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -388,7 +389,7 @@ const spots=[[-1.8,4.2],[1.8,4.2],   // у задней стены; средня
    // за спиной
  [-4.2,-2.6],[-4.2,2.0],                     // слева (между ними дверь поста и надпись)
  [4.2,.4],[4.2,2.0]];                         // справа, под площадкой (у лестницы — свободно)
-spots.forEach(([x,z])=>scene.add(capsule(x,z,{low:x>2.3})));   // внизу свет не горит ни в одной
+const CLOSED=spots.map(([x,z])=>{const g=capsule(x,z,{low:x>2.3});scene.add(g);return g});   // внизу свет не горит ни в одной
 
 
 /* ══ КАПСУЛА ПЯТОГО: начало игры. Он стоит внутри, перед лицом — запотевшее стекло крышки. Тесно: можно только озираться ══ */
@@ -432,6 +433,14 @@ const TUBE_OUT=new THREE.CatmullRomCurve3([PORT_T,PORT_T.clone().addScaledVector
 // рычаг аварийного открытия на стенке напротив трубки: с трубкой в боку до него не дотянуться
 bx(.05,.4,.07,M.dark,-.46,1.45,.2,PD);const lever=new THREE.Group();lever.position.set(-.45,1.62,.2);PD.add(lever);
 bx(.03,.03,.03,M.metal,0,0,0,lever);bx(.11,.035,.035,lam(0xc9412f),.06,0,0,lever);
+// во всех остальных капсулах — такие же штуцер, трубка и рычаг (решено с автором 13.12): трубка везде выдернута и свисает со стенки;
+// в открытых рычаг опущен (выходя, его тянут), в закрытых — не тронут
+const LEV_DOWN=-1.1;   // как у своего после рывка
+function podGear(g,down){const pd=g.userData.cap.pod;fitting(pd,PORT_C,PORT_N.clone().negate());const t=new THREE.Group();tubeMesh(TUBE_OUT,t);
+ const e=TUBE_OUT.getPointAt(1),d=new THREE.Mesh(new THREE.SphereGeometry(.012,6,4),MUSH);d.position.copy(e).add(V(0,-.02,0));d.scale.y=1.6;t.add(d);pd.add(t);
+ bx(.05,.4,.07,M.dark,-.46,1.45,.2,pd);const l=new THREE.Group();l.position.set(-.45,1.62,.2);l.rotation.z=down?LEV_DOWN:0;pd.add(l);
+ bx(.03,.03,.03,M.metal,0,0,0,l);bx(.11,.035,.035,lam(0xc9412f),.06,0,0,l)}
+CLOSED.forEach(g=>podGear(g,false));
 // запотевшее стекло: белёсый налёт изнутри, пока его не протрёшь
 const fogTex=ctex(64,64,(g,w,h)=>{const d=g.createImageData(w,h);for(let i=0;i<w*h;i++){const v=200+tr()*40;d.data[i*4]=d.data[i*4+1]=v;d.data[i*4+2]=v+10;d.data[i*4+3]=240+tr()*15}g.putImageData(d,0,0);
  for(let k=0;k<7;k++){g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(tr()*w,tr()*h,1+tr()*2,0,7);g.fill()}});
@@ -830,7 +839,7 @@ const CRAWL=new THREE.Group();
 const sign=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.39),new THREE.MeshBasicMaterial({map:signTex('CARGO LIFT')}));sign.position.set(0,3.85,-4.69);pass.add(sign);
 scene.add(pass);   // лифт — не предмет: подходишь к шахте — герой сам заглядывает вниз (как с лестницей; в работе)
 // открытая капсула: стоит отдельно, правее прохода
-const TRAP=[0,4.2],trap=capsule(...TRAP,{lit:true});setLid(trap,1);   // как своя капсула (решено с автором 12.12)   // открытая капсула у задней стены, прямо напротив прохода к лифту
+const TRAP=[0,4.2],trap=capsule(...TRAP,{lit:true});setLid(trap,1);podGear(trap,true);   // как своя капсула (решено с автором 12.12)   // открытая капсула у задней стены, прямо напротив прохода к лифту
 item(trap,'trap',{lvl:'hall',reach:1.2,when:()=>Math.hypot(P.x-TRAP[0],P.z-TRAP[1])>=.6,d:L.trap.look,click:L.trap.use});   // шестая капсула, внизу у прохода: подсвечивается с 1,2 м (решено с автором 12.12)
 const cyan=new THREE.PointLight(0x5fd4e6,.8,2.5,1.8);cyan.position.set(TRAP[0],1.6,TRAP[1]-.8);scene.add(cyan);
 // дверь поста в левой стене: рама с фасками, две створки с окошками, считыватель сбоку
@@ -920,7 +929,7 @@ item(slime,'slime',{lvl:'hall',reach:4,d:L.slime.look,click:L.slime.use});
 /* ══ ЯРУС: пять капсул в ряд, свет горит только в них. Четыре открыты и пусты, пятая — его ══ */
 const drips=[];   // капли: набухают на краю и срываются вниз
 function drip(parent,from,fall,mat,period,size=.012){const d=new THREE.Mesh(new THREE.SphereGeometry(size,6,4),mat);parent.add(d);drips.push({d,from,fall,period,ph:rnd()*period});return d}
-const CAPS=TZ.slice(0,4).map(z=>{const g=capsule(PX,z,{lit:true,y:DY});setLid(g,1);scene.add(g);return g});   // открытые капсулы яруса — точно как своя (PP): та же модель, крышка поднята так же (решено с автором 12.12)
+const CAPS=TZ.slice(0,4).map(z=>{const g=capsule(PX,z,{lit:true,y:DY});setLid(g,1);podGear(g,true);scene.add(g);return g});   // открытые капсулы яруса — точно как своя (PP): та же модель, крышка поднята так же (решено с автором 12.12)
 // капсулы 1, 2, 4 пока пустые: пыль и слизь убраны (смотрелись плохо), что положить взамен — решаем
 // характеры четверых — по следу, оставленному за минуту до выхода (сюжет: docs/story.md). Надписи по-английски, почерк у всех один
 function scrawl(g,txt,x,y,size,seed,font,weight='bold'){let s=seed;const r=()=>(s=s*16807%2147483647)/2147483647;let cx=x;
@@ -936,9 +945,14 @@ lidMark(CAPS[1],.5,.5,ctex(64,64,(g,w,h)=>{let s=5;const r=()=>(s=s*16807%214748
   for(let j=0;j<n;j++){a+=(r()-.5)*.7;const l=3+r()*6;x+=Math.cos(a)*l;y+=Math.sin(a)*l;g.lineTo(x,y);if(r()<.35)tips.push([x,y,a])}g.stroke()}
  g.lineWidth=1;for(const [x,y,a] of tips){const b=a+(r()<.5?-1:1)*(.6+r()*.6),l=2+r()*4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(b)*l,y+Math.sin(b)*l);g.stroke()}   // короткие ответвления
  g.fillStyle='rgba(240,250,253,.6)';g.fillRect(30,30,4,4)},1,1),1.25,.5);   // точка удара — белёсая крошка
-// 4 — заботливый: уходил последним, знал, что в пятой ещё спят. Написал на изголовье нашей капсулы
-{const m=new THREE.Mesh(new THREE.PlaneGeometry(.33,.11),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.3,map:ctex(160,48,(g,w,h)=>{g.fillStyle=g.strokeStyle='rgba(20,22,24,.95)';g.lineWidth=2.4;scrawl(g,'HANG IN THERE,',6,22,15,41);scrawl(g,'5',70,43,17,43);scrawl(g,'- 4',118,44,13,47)},1,1)}));
- m.position.set(0,1.72,-.155);m.userData.noOutline=true;PP.userData.cap.pod.add(m)}   // на изголовье: лёжа не видно (над головой), видно, когда заглядываешь в открытую капсулу
+// 4 — заботливый: уходил последним, знал, что в пятой ещё спят. Написал снаружи на боку нашей капсулы — на том, что справа, если стоять к капсуле лицом
+// (решено с автором 13.12: открывать чужую капсулу, чтобы написать на изголовье, глупо). Надпись — на кусочке цилиндра по форме стенки
+{const m=new THREE.Mesh(new THREE.CylinderGeometry(.577,.577,.11,16,1,true,Math.PI/2-.31,.62),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.3,map:ctex(160,48,(g,w,h)=>{g.fillStyle=g.strokeStyle='rgba(20,22,24,.95)';g.lineWidth=2.4;scrawl(g,'HANG IN THERE,',6,22,15,41);scrawl(g,'5',70,43,17,43);scrawl(g,'- 4',118,44,13,47)},1,1)}));
+ m.position.set(0,1.3,0);PP.userData.cap.pod.add(m);
+ const src=m.material.map.image,hc=document.createElement('canvas');hc.width=src.width;hc.height=src.height;{const g=hc.getContext('2d');g.drawImage(src,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,hc.width,hc.height)}
+ const ht=new THREE.CanvasTexture(hc);ht.magFilter=m.material.map.magFilter;ht.minFilter=m.material.map.minFilter;
+ const halo=new THREE.Mesh(m.geometry,new THREE.MeshBasicMaterial({transparent:true,opacity:0,alphaTest:.3,map:ht}));halo.position.copy(m.position);halo.visible=false;PP.userData.cap.pod.add(halo);   // белая копия букв — по ней строится контур (по тёмным буквам маска не видна), как у отметки в зале
+ const nh=new THREE.Group();hitbox(nh,.5,.3,.08,PX,DY+.36+1.3,PZ+.66);item(nh,'c5note',{lvl:'deck',reach:1.5,d:L.caps.c5note,outline:halo})}   // снаружи на боку, на уровне глаз; подходишь сбоку — надпись подсвечивается и читается (решено с автором 13.12); хитбокс чуть снаружи хитбокса капсулы, чтобы ловился первым
 // 3 — на внутренней стороне крышки маркером нарисована рожица
 {const smile=new THREE.Mesh(new THREE.PlaneGeometry(.24,.24),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.3,side:THREE.DoubleSide,map:ctex(32,32,(g,w,h)=>{
   g.strokeStyle='rgba(20,22,24,.95)';g.lineWidth=2;g.beginPath();g.arc(16,16,12,0,7);g.stroke();g.fillStyle=g.strokeStyle;g.fillRect(11,11,3,4);g.fillRect(19,11,3,4);g.beginPath();g.arc(16,17,7,.35,2.8);g.stroke()},1,1)}));
@@ -1293,7 +1307,7 @@ let last=performance.now(),acc=0;function loop(t){if(window.EDIT_ON)return;   //
 let peekAt=null;   // отладка: смотреть на точку капсулы с произвольного места
 window.__rig={};Object.defineProperty(window.__rig,"animT",{get(){return ANIM?ANIM.t:null}});window.__rig.cam=cam;Object.defineProperty(window.__rig,"CAPS",{get(){return CAPS}});Object.assign(window.__rig,{lever,tubeDyn,A_PULL,A_TUBE,ITEMS,outline:id=>{outline(id);let n=0;for(let i=3;i<ring.data.length;i+=4)n+=ring.data[i]?1:0;return n}});
 // отладка: window.START='ladder' — игра начинается на мостике у лестницы, капсула уже открыта (для проверки зала без прохождения начала)
-if(window.START==='ladder'){Object.assign(GS,{inPod:false,wiped:true,tubeOut:true,out:true,started:true,wake:1});fog.visible=false;tube.visible=false;tubeOut.visible=true;setLid(PP,1);
+if(window.START==='ladder'){Object.assign(GS,{inPod:false,wiped:true,tubeOut:true,out:true,started:true,wake:1});fog.visible=false;tube.visible=false;tubeOut.visible=true;setLid(PP,1);lever.rotation.z=LEV_DOWN;
  P.lvl='deck';P.x=DX+.6;P.z=-1.05;yaw=Math.PI/2;pitch=-.25}
 window.__cr={CR,CRAWL,get sbuf(){return Object.keys(SBUF).map(k=>k+":"+SBUF[k].duration.toFixed(2))},get crawlOut(){return !!GS.crawlOut},SF,SFC,V,get lean(){return LEAN&&{t:+LEAN.t.toFixed(2),dir:LEAN.dir,free:!!LEAN.free,first:!!LEAN.first,em:+CRAWL.userData.em.toFixed(2),inView:inView(CRAWL_AT)}},get cam(){return cam.position.toArray().map(v=>+v.toFixed(2)).concat([+yaw.toFixed(2),+pitch.toFixed(2)])}};   // отладка ползуна
 window.__3d={get lev(){return lever.rotation.z},tubePt(u){return TUBE_IN.getPointAt(u).toArray().map(v=>+v.toFixed(3))},pull,set freeze(v){FREEZE=v},seek(s){if(ANIM){ANIM.t=0;ANIM.fired=new Set([...ANIM.keys.keys()]);animStep(s);if(peekAt){cam.position.copy(peekAt[0]);cam.lookAt(peekAt[1])}else cam.rotation.set(pitch,yaw,0)}},get anim(){return !!ANIM},scene,get lvl(){return P.lvl},set lvl(v){P.lvl=v},pdLocal(x,y,z){return PD.worldToLocal(V(x,y,z)).toArray().map(v=>+v.toFixed(3))},peek(o,tg){peekAt=o?[PD.localToWorld(V(...o)),PD.localToWorld(V(...tg))]:null},GS,setLid,PP,camW(){return cam.position.toArray().map(v=>+v.toFixed(2))},pickAt,get hov(){return hov},get msg(){return msg&&msg.join(' ')},get queue(){return Q.length},look(y,p){yaw=y;pitch=p},at(x,z){P.x=x;P.z=z},get pos(){return [P.x,P.z]},free,items:()=>ITEMS.map(i=>i.id),get yaw(){return yaw}};   // для проверок (снимки, гифки, тесты)
