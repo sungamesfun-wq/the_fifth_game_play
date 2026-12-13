@@ -246,7 +246,7 @@ const SIZES={"models/avtomat.glb": 730744, "models/polzun.glb": 523140, "models/
 // скачать файл, считая пришедшие байты (для полоски); один и тот же файл качается один раз, даже если нужен в двух местах.
 // Очередь (решено с автором 12.12): сначала руки, потом модели, звуки последними. Сначала с быстрого CDN (jsDelivr, вписывает выкладка
 // в открытый репозиторий), если он молчит или обрывается — со своего сайта; неудачная попытка повторяется.
-const CDN=/*CDN*/'https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@cc80e66b3d4a66e33d3f76b2c1bc9541856b5139/';
+const CDN=/*CDN*/'';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -1158,17 +1158,18 @@ function click(){if(ANIM)return;const it=hov&&ITEMS.find(i=>i.id===hov);
  if(it){if(it.once&&it.seen){const a=actOf(it);if(a){stage=2;a();return}}it.seen=true;stage=1;stageFor=hov;say([['me',descOf(it)]])}}
 
 /* столкновения: где можно стоять — зал (проход к лифту пока закрыт); что мешает — капсулы, стойки, лестница, решётка кабины */
+const DEEP=.37;   // спинка открытых капсул: глубже, чем стоишь на старте (середина капсулы + 7 см), зайти нельзя — R .3 + 7 см (решено с автором 13.12)
 const AREAS=[[-HW+R,-HW+R,HW-R,HW-R]];   // пока в проход к лифту не зайти: путь дальше появится вместе с шахтой
 const BLOCK=[];
 for(const [x,z] of spots){const c=Math.abs(x)>Math.abs(z);BLOCK.push(c?[x-.6,z-.7,x+.6,z+.7]:[x-.7,z-.6,x+.7,z+.6])}   // закрытые капсулы — целиком
-{const [x,z]=TRAP;BLOCK.push([x-.72,z-.6,x-.52,z+.6],[x+.52,z-.6,x+.72,z+.6],[x-.7,z+.58,x+.7,z+.75])}   // открытая капсула у прохода: как своя — только боковые стенки и спинка, войти можно (решено с автором 12.12)
+{const [x,z]=TRAP;BLOCK.push([x-.72,z-.6,x-.52,z+.6],[x+.52,z-.6,x+.72,z+.6],[x-.7,z+DEEP,x+.7,z+.75])}   // открытая капсула у прохода: как своя — только боковые стенки и спинка, войти можно (решено с автором 12.12)
 for(const z of LEGS)BLOCK.push([DX+.03,z-.07,DX+.17,z+.07]);   // стойки яруса
 BLOCK.push([DX-.15,-1.45,DX,-.65]);                                   // лестница
 BLOCK.push([-1.5,-HW,1.5,-4.62]);
 
 // ярус: настил от края до стены; капсулы 1–4 и клапан — препятствия; у пятой — только боковины и задняя стенка, чтобы из неё выйти
-const DAREAS=[[DX+R,DZ0+R,HW-R,HW-R]],DBLOCK=TZ.slice(0,4).flatMap(z=>[[PX-.6,z-.72,PX+.6,z-.52],[PX-.6,z+.52,PX+.6,z+.72],[PX+.58,z-.7,PX+.75,z+.7]]);   // открытые капсулы яруса — как своя: войти можно, не пускают только боковые стенки и спинка (решено с автором 12.12)
-DBLOCK.push([PX-.6,PZ-.72,PX+.6,PZ-.52],[PX-.6,PZ+.52,PX+.6,PZ+.72],[PX+.58,PZ-.7,PX+.75,PZ+.7],[VX-.15,HW-VO-.25,VX+.15,HW]);
+const DAREAS=[[DX+R,DZ0+R,HW-R,HW-R]],DBLOCK=TZ.slice(0,4).flatMap(z=>[[PX-.6,z-.72,PX+.6,z-.52],[PX-.6,z+.52,PX+.6,z+.72],[PX+DEEP,z-.7,PX+.75,z+.7]]);   // открытые капсулы яруса — как своя: войти можно, не пускают только боковые стенки и спинка (решено с автором 12.12)
+DBLOCK.push([PX-.6,PZ-.72,PX+.6,PZ-.52],[PX-.6,PZ+.52,PX+.6,PZ+.72],[PX+DEEP,PZ-.7,PX+.75,PZ+.7],[VX-.15,HW-VO-.25,VX+.15,HW]);
 const floorY=()=>CL&&CL.y!==undefined?CL.y:P.lvl==='deck'?DY:0;
 const free=(x,z)=>{const [A,B]=P.lvl==='deck'?[DAREAS,DBLOCK]:[AREAS,BLOCK];return A.some(a=>x>=a[0]&&x<=a[2]&&z>=a[1]&&z<=a[3])&&!B.some(b=>x>b[0]-R&&x<b[2]+R&&z>b[1]-R&&z<b[3]+R)};
 // лестница: упёрся в неё и продолжает идти в её сторону — экран гаснет, и он уже на другом конце, лицом к лестнице
