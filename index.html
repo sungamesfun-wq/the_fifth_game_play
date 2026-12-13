@@ -246,7 +246,7 @@ const SIZES={"models/avtomat.glb": 730744, "models/polzun.glb": 523140, "models/
 // скачать файл, считая пришедшие байты (для полоски); один и тот же файл качается один раз, даже если нужен в двух местах.
 // Очередь (решено с автором 12.12): сначала руки, потом модели, звуки последними. Сначала с быстрого CDN (jsDelivr, вписывает выкладка
 // в открытый репозиторий), если он молчит или обрывается — со своего сайта; неудачная попытка повторяется.
-const CDN=/*CDN*/'https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@2e0032694562e8252a7cdf4aebaad3c01da6c64f/';
+const CDN=/*CDN*/'';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -442,7 +442,7 @@ const GS={inPod:true,wiped:false,tubeOut:false,lidT:-1,wipeT:-1,leverT:-1,out:fa
 item(PC.glass,'glass',{when:()=>GS.inPod,d:()=>GS.wiped?L.glass.wiped:L.glass.fogged,
  act:()=>GS.wiped?null:()=>{GS.wiped=true;GS.wipeT=0;say([['me',L.glass.wipe]])}});
 fog.userData.item='glass';
-item(lever,'lever',{when:()=>GS.inPod,d:L.lever.look,act:()=>pull});
+item(lever,'lever',{when:()=>GS.inPod,d:L.lever.look,act:()=>pull,once:true});   // once: описание рычага — только в первый раз, дальше щелчок сразу тянет его (решено с автором 13.12)
 item(tube,'tube',{when:()=>GS.inPod,d:L.tube.look,
  act:()=>GS.tubeOut||ANIM?null:()=>playArms(A_TUBE)});
 item(body,'self',{when:()=>false});   // осмотр себя убран: руки видны только в анимациях
@@ -1155,7 +1155,7 @@ const actOf=it=>it.act?it.act():it.click?()=>say([['me',it.click]]):null;
 function click(){if(ANIM)return;const it=hov&&ITEMS.find(i=>i.id===hov);
  if(msg){if(introAt){if(introHeld())return;introAt=0}if(Q.length){nextMsg();return}msg=null;
   if(stage===1&&it&&stageFor===hov){const a=actOf(it);stage=a?2:0;if(a)a();return}stage=0;return}
- if(it){stage=1;stageFor=hov;say([['me',descOf(it)]])}}
+ if(it){if(it.once&&it.seen){const a=actOf(it);if(a){stage=2;a();return}}it.seen=true;stage=1;stageFor=hov;say([['me',descOf(it)]])}}
 
 /* столкновения: где можно стоять — зал (проход к лифту пока закрыт); что мешает — капсулы, стойки, лестница, решётка кабины */
 const AREAS=[[-HW+R,-HW+R,HW-R,HW-R]];   // пока в проход к лифту не зайти: путь дальше появится вместе с шахтой
@@ -1297,7 +1297,7 @@ if(window.START==='ladder'){Object.assign(GS,{inPod:false,wiped:true,tubeOut:tru
 window.__cr={CR,CRAWL,get sbuf(){return Object.keys(SBUF).map(k=>k+":"+SBUF[k].duration.toFixed(2))},get crawlOut(){return !!GS.crawlOut},SF,SFC,V,get lean(){return LEAN&&{t:+LEAN.t.toFixed(2),dir:LEAN.dir,free:!!LEAN.free,first:!!LEAN.first,em:+CRAWL.userData.em.toFixed(2),inView:inView(CRAWL_AT)}},get cam(){return cam.position.toArray().map(v=>+v.toFixed(2)).concat([+yaw.toFixed(2),+pitch.toFixed(2)])}};   // отладка ползуна
 window.__3d={get lev(){return lever.rotation.z},tubePt(u){return TUBE_IN.getPointAt(u).toArray().map(v=>+v.toFixed(3))},pull,set freeze(v){FREEZE=v},seek(s){if(ANIM){ANIM.t=0;ANIM.fired=new Set([...ANIM.keys.keys()]);animStep(s);if(peekAt){cam.position.copy(peekAt[0]);cam.lookAt(peekAt[1])}else cam.rotation.set(pitch,yaw,0)}},get anim(){return !!ANIM},scene,get lvl(){return P.lvl},set lvl(v){P.lvl=v},pdLocal(x,y,z){return PD.worldToLocal(V(x,y,z)).toArray().map(v=>+v.toFixed(3))},peek(o,tg){peekAt=o?[PD.localToWorld(V(...o)),PD.localToWorld(V(...tg))]:null},GS,setLid,PP,camW(){return cam.position.toArray().map(v=>+v.toFixed(2))},pickAt,get hov(){return hov},get msg(){return msg&&msg.join(' ')},get queue(){return Q.length},look(y,p){yaw=y;pitch=p},at(x,z){P.x=x;P.z=z},get pos(){return [P.x,P.z]},free,items:()=>ITEMS.map(i=>i.id),get yaw(){return yaw}};   // для проверок (снимки, гифки, тесты)
 // что держит модель руки: рукоять рычага (правая рука) или трубку (левая); w — насколько хват включён (кулак ведущей руки у предмета)
-window.__chk={handleHit,PD,tubeDyn,tubeOut,lever};window.__vm=VM;window.__podIn=podIn;window.__vmLever=vmLever;window.__vmGripW=vmGripW;window.__free=free;window.__P=P;window.__look=(y,p)=>{yaw=y;pitch=p};window.__VM=VM;window.__stepN=n=>{for(let i=0;i<n;i++)step();draw()};window.__cam=cam;window.__vmPoseNow=vmPoseNow;   // отладка: проверки пересечений рук
+window.__chk={handleHit,PD,tubeDyn,tubeOut,lever};window.__vm=VM;window.__podIn=podIn;window.__vmLever=vmLever;window.__vmGripW=vmGripW;window.__free=free;window.__P=P;window.__click=()=>click();window.__look=(y,p)=>{yaw=y;pitch=p};window.__VM=VM;window.__stepN=n=>{for(let i=0;i<n;i++)step();draw()};window.__cam=cam;window.__vmPoseNow=vmPoseNow;   // отладка: проверки пересечений рук
 window.__3d.playA=n=>playArms({reach:A_REACH_FAIL,pull:A_PULL,tube:A_TUBE}[n]);   // отладка: проиграть анимацию рук
 </script>
 </body>
