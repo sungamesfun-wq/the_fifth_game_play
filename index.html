@@ -371,7 +371,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.f
 const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--;LOADS_DONE++};p.then(d,d);return p}
 const SIZES={"models/arm_termos.glb": 257916, "models/avtomat.glb": 730744, "models/pervyi.glb": 506092, "models/polzun.glb": 523140, "models/ruki_fps.glb": 135372, "models/thermos.glb": 616304, "audio/ambient.mp3": 1180416, "audio/ambient.ogg": 977188, "audio/crawl.mp3": 72312, "audio/crawl.ogg": 75314, "audio/radio.mp3": 19643, "audio/radio.ogg": 24067, "audio/siren.mp3": 22150, "audio/siren.ogg": 25184};
 
-const CDN='https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@859c6309565c0bba32fb81f9924bf101ac0d8d5f/';
+const CDN= '';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -1519,6 +1519,8 @@ if(TOUCH){
    if(Math.hypot(x-CLOSE.x,y-CLOSE.y)<CLOSE.r+8){closeTouchPlay();return}
    if(Math.hypot(x-INVB.x,y-INVB.y)<INVB.r+8){openInv();return}
    if(Math.hypot(x-BTN.x,y-BTN.y)<BTN.r+8){btnId=t.identifier;click()}
+   else if(msg&&y>=H-(msg.length*9+14)-4&&x>=4&&x<=W-4){click()}
+   else if(hov&&!msg&&pickAt(x,y)===hov){click()}
    else if(x<W/2&&!stick)stick={id:t.identifier,x0:x,y0:y,v:[0,0]};
    else if(x>=W/2&&!look)look={id:t.identifier,x0:x,y0:y,v:[0,0]}}},{passive:false});
  const pull=(s,t)=>{const [x,y]=gpos(t);let dx=x-s.x0,dy=y-s.y0;const d=Math.hypot(dx,dy);if(d>STICK_R){dx*=STICK_R/d;dy*=STICK_R/d}s.v=[dx/STICK_R,dy/STICK_R]};
@@ -1530,8 +1532,10 @@ if(TOUCH){
 function lookStick(){if(!look||INV.open)return;const [vx,vy]=look.v;turn(Math.sign(vx)*vx*vx*2.6/60,Math.sign(vy)*vy*vy*1.7/60)}
 function drawStick(s,dx,dy){const sx=s?s.x0:dx,sy=s?s.y0:dy;ctx.strokeStyle='rgba(95,212,230,.45)';ctx.beginPath();ctx.arc(sx,sy,STICK_R,0,7);ctx.stroke();
  ctx.fillStyle='rgba(95,212,230,.35)';ctx.beginPath();ctx.arc(sx+(s?s.v[0]*STICK_R:0),sy+(s?s.v[1]*STICK_R:0),9,0,7);ctx.fill()}
-function drawBtn(){ctx.save();ctx.lineWidth=1;
- if((INV.open?INV.mark:hov)||(msg&&!introHeld())){const k=.5+.5*Math.sin(performance.now()/230),m=(a,b)=>Math.round(a+(b-a)*k);ctx.strokeStyle=`rgba(${m(95,255)},${m(212,214)},${m(230,120)},${(.55+.35*k).toFixed(2)})`}else ctx.strokeStyle='rgba(95,212,230,.55)';ctx.fillStyle=btnId!==null?'rgba(95,212,230,.35)':'rgba(4,12,16,.45)';
+function drawBtn(){ctx.save();
+ if((INV.open?INV.mark:hov)||(msg&&!introHeld())){const k=.5+.5*Math.sin(performance.now()/200),m=(a,b)=>Math.round(a+(b-a)*k);
+  ctx.lineWidth=1+.9*k;ctx.strokeStyle=`rgba(${m(70,255)},${m(190,230)},${m(230,110)},${(.5+.5*k).toFixed(2)})`;ctx.fillStyle=btnId!==null?'rgba(95,212,230,.35)':`rgba(${m(4,255)},${m(12,205)},${m(16,90)},${(.12+.45*k).toFixed(2)})`}
+ else{ctx.lineWidth=1;ctx.strokeStyle='rgba(95,212,230,.55)';ctx.fillStyle=btnId!==null?'rgba(95,212,230,.35)':'rgba(4,12,16,.45)'}
  ctx.beginPath();ctx.arc(BTN.x,BTN.y,BTN.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(BTN.x,BTN.y,5,0,7);ctx.fill();ctx.restore()}
 function drawTouch(){if(!TOUCH||!locked||INV.open)return;ctx.save();ctx.lineWidth=1;
  drawStick(stick,46,H-66);drawStick(look,W-56,H-66);
