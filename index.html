@@ -371,7 +371,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.f
 const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--;LOADS_DONE++};p.then(d,d);return p}
 const SIZES={"models/arm_termos.glb": 257916, "models/avtomat.glb": 730744, "models/pervyi.glb": 506092, "models/polzun.glb": 523140, "models/ruki_fps.glb": 135372, "models/thermos.glb": 616304, "audio/ambient.mp3": 1180416, "audio/ambient.ogg": 977188, "audio/crawl.mp3": 72312, "audio/crawl.ogg": 75314, "audio/radio.mp3": 19643, "audio/radio.ogg": 24067, "audio/siren.mp3": 22150, "audio/siren.ogg": 25184};
 
-const CDN= '';
+const CDN='https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@859c6309565c0bba32fb81f9924bf101ac0d8d5f/';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
