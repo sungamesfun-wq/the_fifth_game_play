@@ -1,0 +1,146 @@
+{
+ "glass": {
+  "wiped": "Along the walls of the hall stand long capsules. It looks like I am lying in one of them.",
+  "fogged": "The lid glass has fogged up from the inside with my breath. Vague lights show through the haze, distant and motionless.",
+  "wipe": "I wipe the glass with my sleeve. Smears remain, but through them I can already make out the dim hall."
+ },
+ "lever": {
+  "look": "On the side of the capsule wall there is an emergency release lever with a red handle.",
+  "blocked": "I reach for it, but the tube under my ribs holds me back. I will have to get rid of it first.",
+  "pull": "The lever clicks down. The lid rises with a hiss, and cold dry air hits my face."
+ },
+ "tube": {
+  "look": "The tube is transparent. A grey warm mass, like liquid porridge, crawls slowly through it.",
+  "pull": "I clench my teeth and pull the tube out. The pain is sharp but brief. Now the tube hangs from the capsule wall."
+ },
+ "trap": {
+  "look": "The only open capsule downstairs. The lid is up, the light is on inside, and it is empty.",
+  "use": "I try to lower the lid, but the drive will not let me.",
+  "place": "I put the thermos inside the capsule. Steam rises from the warm porridge."
+ },
+ "door": {
+  "look": "The door to the control room. A thick steel leaf with no handle — a smooth panel with traces of old paint along the edge.",
+  "readerLook": "A pass reader. A small red light glows steady and calm.",
+  "badge": "I hold the bracelet up to the reader. The red light goes out, the lock clicks, and the leaf slides aside.",
+  "invHint": "(Inventory — right mouse button)"
+ },
+ "post": {
+  "monHall": "The hall is on the screen. From above you can see the capsules on the tier and the ladder. No one in the hall.",
+  "monShaft": "The lift shaft is on the screen. Walls, cables, darkness below. No cabin in sight.",
+  "mic": "A microphone. The button is pressed in. Quiet breathing comes from the speaker.",
+  "terminal": "The Cradle terminal. On the screen is a list of bodies: the Fifth — active. The other four — empty.",
+  "reflection": "In the dark glass of the monitor I see my face. A shaved head, a heavy stare. I do not remember seeing it before.",
+  "mug": "A mug reading «Best Dispatcher of the Shift». Inside is a dry brown ring.",
+  "thermos": "A thermos. An aluminium can, wiped clean, without a single inscription.",
+  "thermosTake": "I take the thermos. It is light and empty. It smells of metal inside.",
+  "where": "Where am I?",
+  "fifth": "Why the fifth?",
+  "fourPods": "There are four more open capsules in the hall.",
+  "talos": "Talos?",
+  "why": "Why me?",
+  "whoPolzun": "Who is the crawler?",
+  "sawPolzun": "Oh, that thing in the shaft? What is it, human or not?",
+  "afterShaft": "Hell… What is that thing? Is it human or not?",
+  "planAsk": "How do we lure it out?",
+  "planDone": "Yes, I got it, great plan.",
+  "voice": {
+   "first": "Can you hear me? Do not be afraid. I am the dispatcher, the shift supervisor.",
+   "place": "In the Cradle. They print workers here. You are the Fifth — that is how they logged you.",
+   "clone": "Because you were lying in the fifth capsule. They number them in order, no names. I tried to open all of them, but only yours opened.",
+   "pods": "I can see them. But I only opened yours.",
+   "goal": "Now listen. There is a control centre at the plant. It houses the console of Talos. Only from there can the exit be opened.",
+   "talos": "A security system. It keeps order and counts the likes of you as a defect. While it is on, there is no way out.",
+   "why": "Because I am locked in and you are not. Go. I will guide you by the cameras.",
+   "lure": "But first we need to lure the crawler out of the lift shaft.",
+   "who": "Oh right, you do not know. It is useful to see it beforehand. Go to the edge of the shaft and look down. Careful, so it does not notice you.",
+   "wasHuman": "He was human once. There are many like him here, and they are very dangerous. He looks clumsy, but let him get close and you will not fight him off.",
+   "plan1": "That crawler is very fond of the nutrient mix from the capsules. We call it porridge.",
+   "plan2": "There is a valve with it right next to your capsule.",
+   "plan3": "Find something to collect it in and carry it to the open capsule opposite the lift shaft.",
+   "plan4": "Then come back here. I will turn on the siren — he will surely crawl out.",
+   "plan5": "He will see the porridge and climb into the capsule. That is when I close it on him.",
+   "ready1": "How to lure him? From the look of it, you have already done everything. The thermos of porridge is in the open capsule, right where it belongs.",
+   "ready2": "You found the valve on the tier, filled it, carried it down. I was just about to explain, and there is nothing left to explain.",
+   "ready3": "All that is left is to turn on the siren — he will surely crawl out.",
+   "remind": "Let me remind you of the plan. Get some porridge, put it in the open capsule downstairs and come back here.",
+   "siren": "Great. Now let us catch him like Gollum on a fish.",
+   "caught": "Gotcha! Now run to the lift shaft, the capsule will not hold him for long!"
+  }
+ },
+ "mark": {
+  "look": "On the wall, written in marker: «Crawler in the shaft. Loves porridge from the capsules. Good luck, next one!»"
+ },
+ "slime": {
+  "look": "Prints of the same grey porridge. Someone on all fours went around all the capsules, stomped by the ladder and the door, and went back into the shaft.",
+  "use": "I will not touch that."
+ },
+ "intro": {
+  "wake": "I come to in the dark. Somewhere nearby machinery hums steadily. A tube is stuck into my side under my ribs, and something thick and warm flows slowly through it into me.",
+  "whereAmI": "Where am I?"
+ },
+ "exit": {
+  "out": "I climb out of the capsule. My legs give way, but they still hold."
+ },
+ "ui": {
+  "lockFail": "The browser will not let me capture the mouse.",
+  "lockFailHint": "Open the page in a separate tab.",
+  "clickToPlay": "Click to play",
+  "play": "Play",
+  "loading": "Loading…",
+  "startControls": "Mouse — look, WASD — move",
+  "controls": "Mouse — look, WASD — move,\nclick — inspect and act, Esc — pause",
+  "tapToPlay": "Tap the screen to play",
+  "touchControls": "Left stick — move, right — look around,\nbutton — action"
+ },
+ "end": {
+  "title": "Thank you for playing!",
+  "text": "You have finished the demo. Leave your feedback — the sequel depends on you."
+ },
+ "tier": {
+  "view": "I stand on a narrow catwalk above the hall. Along the wall is a row of five capsules with lights. One of them is mine.",
+  "empty": "The other four are open, and there is no one in them."
+ },
+ "hall": {
+  "enter": "Down below, dark capsules line the walls. All are closed except one. Grey handprints and bare footprints run across the floor from the lift."
+ },
+ "caps": {
+  "c1": "The first is empty. On the inside of the lid someone scratched a plan: first — tube, second — lever, third — question mark. The plan goes no further than the lever.",
+  "c2": "The second is empty. The lid glass has a star of cracks. Someone hit it from inside with a fist. Clearly did not find the lever and panicked.",
+  "c3": "The third is empty too. On the inside of the lid someone drew a smiling face in marker.",
+  "c4": "The fourth is empty too.",
+  "c5": "My capsule. Still warm.",
+  "c5note": "On the side of the wall someone wrote in marker: «Hang in there, 5». And a signature: «4»."
+ },
+ "valve": {
+  "look": "A valve with a red wheel sticks out of the wall. The same grey porridge drips from it that flowed into me through the tube.",
+  "fill": "The thermos is full of porridge. Heavy.",
+  "full": "No more will fit. Time to go down."
+ },
+ "inv": {
+  "title": "INVENTORY",
+  "empty": "Empty",
+  "bracelet": "Bracelet",
+  "braceletDesc": "On my left hand there is a white plastic bracelet. It looks like a key. So there is a lock somewhere.",
+  "braceletWrong": "It does not look like the bracelet will help here.",
+  "thermos": "Thermos",
+  "thermosDesc": "A thermos. Empty, light.",
+  "thermosFull": "Thermos with porridge",
+  "thermosFullDesc": "A thermos. Full, heavy. Smells of warm porridge.",
+  "thermosWrong": "The thermos does not belong here.",
+  "gun": "Assault rifle",
+  "gunDesc": "The assault rifle of the First. The magazine is full — he never fired a shot.",
+  "gunWrong": "The rifle is no use here. I do not see anyone to shoot yet."
+ },
+ "loadFail": "Failed to load the game. Check your internet connection and refresh the page.",
+ "shaft": {
+  "body": "Below, on the roof of the cabin, someone in an orange suit. Face down. An assault rifle lies nearby."
+ },
+ "roof": {
+  "land": "I stand on the roof of the lift cabin. The metal echoes dully under my feet, and cables rise overhead.",
+  "mono": "Now I could see his face up close, and a chill ran down my spine. I had seen that face quite recently in an empty monitor. It was me.",
+  "first": "He lies face down. A shaved head, an orange suit. The bracelet bears the number 1.",
+  "face": "I turn him onto his back. He has my face.",
+  "gun": "An assault rifle lies nearby. The magazine is full. He never fired a shot.",
+  "take": "I take the rifle. Heavy, cold. The strap still remembers a different shoulder."
+ }
+}
