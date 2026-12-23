@@ -371,7 +371,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.f
 const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--;LOADS_DONE++};p.then(d,d);return p}
 const SIZES={"models/arm_termos.glb": 257916, "models/avtomat.glb": 730744, "models/pervyi.glb": 506092, "models/polzun.glb": 523140, "models/ruki_fps.glb": 135372, "models/thermos.glb": 616304, "audio/ambient.mp3": 1180416, "audio/ambient.ogg": 977188, "audio/crawl.mp3": 72312, "audio/crawl.ogg": 75314, "audio/radio.mp3": 19643, "audio/radio.ogg": 24067, "audio/siren.mp3": 22150, "audio/siren.ogg": 25184};
 
-const CDN='https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@5be6480693d11de125e26c2ac52a275a26fb78b9/';
+const CDN= '';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -1505,7 +1505,7 @@ let introAt=0;const introHeld=()=>introAt&&(performance.now()-introAt<2000||LOAD
 function begin(){if(GS.started)return;GS.started=true;TITLE_BG&&(TITLE_BG.style.display='none');GS.wake=0;introAt=performance.now();say([['sys',L.intro.wake],['me',L.intro.whereAmI]])}
 
 const TOUCH=matchMedia('(pointer: coarse)').matches&&'ontouchstart' in window;if(TOUCH)document.body.classList.add('touch');
-const BTN={x:W-40,y:H-126,r:20},INVB={x:W-40,y:H-188,r:16},CLOSE={x:W-14,y:14,r:9},STICK_R=26;let stick=null,look=null,btnId=null;
+const BTN={x:W-40,y:H-126,r:20},INVB={x:W-40,y:H-188,r:16},CLOSE={x:W-14,y:14,r:9},STICK_R=26;let stick=null,look=null,btnId=null,glassTap=false;
 const ROT=()=>document.body.classList.contains('portrait');
 const gpos=t=>{const r=cv.getBoundingClientRect();return ROT()?[(t.clientY-r.top)*W/r.height,(r.right-t.clientX)*H/r.width]:[(t.clientX-r.left)*W/r.width,(t.clientY-r.top)*H/r.height]};
 
@@ -1518,8 +1518,8 @@ if(TOUCH){
   for(const t of e.changedTouches){const [x,y]=gpos(t);
    if(Math.hypot(x-CLOSE.x,y-CLOSE.y)<CLOSE.r+8){closeTouchPlay();return}
    if(Math.hypot(x-INVB.x,y-INVB.y)<INVB.r+8){openInv();return}
-   if(Math.hypot(x-BTN.x,y-BTN.y)<BTN.r+8){btnId=t.identifier;click()}
-   else if(msg&&y>=H-(msg.length*9+14)-4&&x>=4&&x<=W-4){click()}
+   if(Math.hypot(x-BTN.x,y-BTN.y)<BTN.r+8){btnId=t.identifier;if(glassTap&&!hov&&pick()==='glass')hov='glass';click()}
+   else if(msg&&y>=H-(msg.length*9+14)-4&&x>=4&&x<=W-4){if(glassTap&&!hov&&pick()==='glass')hov='glass';click()}
    else if(hov&&!msg&&pickAt(x,y)===hov){click()}
    else if(x<W/2&&!stick)stick={id:t.identifier,x0:x,y0:y,v:[0,0]};
    else if(x>=W/2&&!look)look={id:t.identifier,x0:x,y0:y,v:[0,0]}}},{passive:false});
@@ -1577,7 +1577,7 @@ function click(){if(ANIM||DEATH||CATCH||KILL||ESC||FLIP||FIN)return;const it=hov
  if(msg){if(introAt){if(introHeld())return;introAt=0}if(Q.length){nextMsg();return}msg=null;
   if(GS.polzunTrapped&&!GS.doorOpen){GS.doorOpen=true;reader.material.color.set(0x5fe07a);play('hiss');SFX.sirenStop(SIR);SIR=null;if(monLive)monLive.on=false}
   if(stage===1&&it&&stageFor===hov){const a=actOf(it);stage=a?2:0;if(a)a();return}stage=0;return}
- if(it&&!(GS.polzunTrapped&&!GS.polzunOut)){if(it.once&&it.seen){const a=actOf(it);if(a){stage=2;a();return}}it.seen=true;stage=1;stageFor=hov;say([['me',descOf(it)]])}}
+ if(it&&!(GS.polzunTrapped&&!GS.polzunOut)){if(TOUCH&&it.id==='glass')glassTap=true;if(it.once&&it.seen){const a=actOf(it);if(a){stage=2;a();return}}it.seen=true;stage=1;stageFor=hov;say([['me',descOf(it)]])}}
 
 const DEEP=.37;
 const AREAS=[[-HW+R,-HW+R,HW-R,HW-R]];
@@ -1919,7 +1919,9 @@ function step(){frame++;if(!DEATH){if(CRAWL.userData.em>0&&CRAWL.userData.em<1&&
 
  bobAmp+=((moving?1:0)-bobAmp)*.12;if(DEATH){const e=ease(Math.min(1,DEATH.t/.3));cam.position.set(P.x,floorY()+DEATH.cy-.05*e,lerp(P.z,DEATH.camZ,e));cam.rotation.set(lerp(DEATH.pitch0,-.42,e),turnTo(DEATH.yaw0,0,e),0)}else if(ESC){cam.position.set(ESC.cx,ESC.cy,ESC.cz);cam.rotation.set(pitch,yaw,0)}else if(peekAt){cam.position.copy(peekAt[0]);cam.lookAt(peekAt[1])}else{const le=LEAN?ease(LEAN.t):0;cam.position.set(P.x,floorY()+P.eye+Math.sin(bob)*.018*bobAmp-LEAN_DOWN*le,lerp(P.z,LEAN_Z,le));cam.rotation.set(pitch,yaw,0)}
  deathStep();
- const h=ANIM||CL||LEAN||DEATH||CATCH||KILL||ESC||FLIP||FIN||(GS.polzunTrapped&&!GS.polzunOut)||(!GS.inPod&&inCap(.6))?null:pick(); if(h!==hov){hov=h;blink0=frame}}
+ const h0=ANIM||CL||LEAN||DEATH||CATCH||KILL||ESC||FLIP||FIN||(GS.polzunTrapped&&!GS.polzunOut)||(!GS.inPod&&inCap(.6))?null:pick();
+ const h=TOUCH&&glassTap&&h0==='glass'?null:h0;
+ if(h!==hov){hov=h;blink0=frame}}
 const off=document.createElement('canvas');off.width=W;off.height=H;const offx=off.getContext('2d');
 
 const SS=TOUCH?1:2,ssT=new THREE.WebGLRenderTarget(W*SS,H*SS,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:false});
