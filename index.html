@@ -371,7 +371,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.f
 const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--;LOADS_DONE++};p.then(d,d);return p}
 const SIZES={"models/arm_termos.glb": 257916, "models/avtomat.glb": 730744, "models/pervyi.glb": 506092, "models/polzun.glb": 523140, "models/ruki_fps.glb": 135372, "models/thermos.glb": 616304, "audio/ambient.mp3": 1180416, "audio/ambient.ogg": 977188, "audio/crawl.mp3": 72312, "audio/crawl.ogg": 75314, "audio/radio.mp3": 19643, "audio/radio.ogg": 24067, "audio/siren.mp3": 22150, "audio/siren.ogg": 25184};
 
-const CDN='https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@b93772d4d664b865579334e35170a1894b311be6/';
+const CDN= '';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -1505,7 +1505,7 @@ let introAt=0;const introHeld=()=>introAt&&(performance.now()-introAt<2000||LOAD
 function begin(){if(GS.started)return;GS.started=true;TITLE_BG&&(TITLE_BG.style.display='none');GS.wake=0;introAt=performance.now();say([['sys',L.intro.wake],['me',L.intro.whereAmI]])}
 
 const TOUCH=matchMedia('(pointer: coarse)').matches&&'ontouchstart' in window;if(TOUCH)document.body.classList.add('touch');
-const BTN={x:W-40,y:H-138,r:20},INVB={x:W-40,y:H-180,r:16},CLOSE={x:W-14,y:14,r:9},STICK_R=26;let stick=null,look=null,btnId=null;
+const BTN={x:W-40,y:H-126,r:20},INVB={x:W-40,y:H-188,r:16},CLOSE={x:W-14,y:14,r:9},STICK_R=26;let stick=null,look=null,btnId=null;
 const ROT=()=>document.body.classList.contains('portrait');
 const gpos=t=>{const r=cv.getBoundingClientRect();return ROT()?[(t.clientY-r.top)*W/r.height,(r.right-t.clientX)*H/r.width]:[(t.clientX-r.left)*W/r.width,(t.clientY-r.top)*H/r.height]};
 
