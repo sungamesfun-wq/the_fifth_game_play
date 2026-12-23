@@ -371,7 +371,7 @@ const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080b);scene.f
 const LOADS={n:0,got:{},want:{}};function track(p){LOADS.n++;const d=()=>{LOADS.n--;LOADS_DONE++};p.then(d,d);return p}
 const SIZES={"models/arm_termos.glb": 257916, "models/avtomat.glb": 730744, "models/pervyi.glb": 506092, "models/polzun.glb": 523140, "models/ruki_fps.glb": 135372, "models/thermos.glb": 616304, "audio/ambient.mp3": 1180416, "audio/ambient.ogg": 977188, "audio/crawl.mp3": 72312, "audio/crawl.ogg": 75314, "audio/radio.mp3": 19643, "audio/radio.ogg": 24067, "audio/siren.mp3": 22150, "audio/siren.ogg": 25184};
 
-const CDN='https://cdn.jsdelivr.net/gh/sungamesfun-wq/the_fifth_game_play@0595b0a2c14a2af02e6c4bf21746537424206077/';
+const CDN= '';
 const FETCHED={},GROUP=[[],[],[]],prio=u=>u.includes('ruki_fps')?0:u.startsWith('models/')?1:2;let LOAD_FAIL=false,CDN_BAD=false;
 function fetchOnce(url,src,first,stall){return new Promise((ok,no)=>{const ac=new AbortController();let t=setTimeout(()=>ac.abort(),first);const kick=()=>{clearTimeout(t);t=setTimeout(()=>ac.abort(),stall)};
  fetch(src,{signal:ac.signal}).then(async r=>{if(!r.ok)throw 0;kick();LOADS.want[url]=SIZES[url]||+r.headers.get('content-length')||0;LOADS.got[url]=0;
@@ -1531,7 +1531,7 @@ function lookStick(){if(!look||INV.open)return;const [vx,vy]=look.v;turn(Math.si
 function drawStick(s,dx,dy){const sx=s?s.x0:dx,sy=s?s.y0:dy;ctx.strokeStyle='rgba(95,212,230,.45)';ctx.beginPath();ctx.arc(sx,sy,STICK_R,0,7);ctx.stroke();
  ctx.fillStyle='rgba(95,212,230,.35)';ctx.beginPath();ctx.arc(sx+(s?s.v[0]*STICK_R:0),sy+(s?s.v[1]*STICK_R:0),9,0,7);ctx.fill()}
 function drawBtn(){ctx.save();ctx.lineWidth=1;
- ctx.strokeStyle=(INV.open?INV.mark:hov)?'rgba(255,214,120,.9)':'rgba(95,212,230,.55)';ctx.fillStyle=btnId!==null?'rgba(95,212,230,.35)':'rgba(4,12,16,.45)';
+ if((INV.open?INV.mark:hov)||(msg&&!introHeld())){const k=.5+.5*Math.sin(performance.now()/230),m=(a,b)=>Math.round(a+(b-a)*k);ctx.strokeStyle=`rgba(${m(95,255)},${m(212,214)},${m(230,120)},${(.55+.35*k).toFixed(2)})`}else ctx.strokeStyle='rgba(95,212,230,.55)';ctx.fillStyle=btnId!==null?'rgba(95,212,230,.35)':'rgba(4,12,16,.45)';
  ctx.beginPath();ctx.arc(BTN.x,BTN.y,BTN.r,0,7);ctx.fill();ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(BTN.x,BTN.y,5,0,7);ctx.fill();ctx.restore()}
 function drawTouch(){if(!TOUCH||!locked||INV.open)return;ctx.save();ctx.lineWidth=1;
  drawStick(stick,46,H-66);drawStick(look,W-56,H-66);
